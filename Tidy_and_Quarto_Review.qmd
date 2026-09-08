@@ -2,7 +2,9 @@
 title: "DATA2004 Refresher"
 subtitle: "Tidyverse + Quarto Review"
 author: "Carrie Stevens"
-format: html
+format:
+  html:
+    embed-resources: true
 editor: visual
 ---
 
@@ -34,6 +36,9 @@ First, let's load the packages we need.
 You'll need to run `install.packages(palmerpenguins)` **once** in your console if you haven't done so before.
 
 ```{r}
+#| echo: false
+#| warning: false
+
 library(tidyverse)
 library(palmerpenguins)
 ```
@@ -116,29 +121,51 @@ First, find out the different values in `species` and then select any three (sin
 *note:* some could have missing values. how should you deal with that?
 
 Number of observations
+
 ```{r}
 penguins |> group_by(species) |> 
   summarize(n())
 ```
+
 Mean body mass
+
 ```{r}
 penguins |> group_by(species) |> 
   summarize(mean(body_mass_g))
 ```
+
 Without n/a values
+
 ```{r}
 penguins |> group_by(species) |> 
   summarize(mean(body_mass_g, na.rm = TRUE))
 ```
+
 Median body mass
+
 ```{r}
 penguins |> group_by(species) |> 
   summarize(median(body_mass_g, na.rm = TRUE))
 ```
+
 Mean flipper length
+
 ```{r}
 penguins |> group_by(species) |> 
   summarize(mean(flipper_length_mm, na.rm = TRUE))
+```
+
+All at once
+
+```{r}
+penguins |> group_by(species) |> 
+  summarize(
+    n = n(),
+    mean_mass = mean(body_mass_g, na.rm = TRUE),
+    median_mass = median(body_mass_g, na.rm = TRUE),
+    mean_flipper = mean(flipper_length_mm, na.rm = TRUE),
+    .groups = 'drop'
+  )
 ```
 
 ## More independent review
@@ -161,11 +188,14 @@ penguins |>
 For each species and island combination, determine
 
 1.  how many observations are present;
+
 ```{r}
 penguins |> group_by(species,island) |> 
   summarize(n())
 ```
+
 2.  mean flipper length
+
 ```{r}
 penguins |> group_by(species,island) |> 
   summarize(mean(flipper_length_mm, na.rm = TRUE))
@@ -193,14 +223,14 @@ head(penguins2,5)
 
 1.  Create a visualization that compares the **distribution of body mass across species.**
     1.  Give your plot a meaningful title and label your axes.
-    
+
 ```{r}
 ggplot(penguins,aes(x = species, y = body_mass_g))+
   geom_boxplot()+
   labs(title = "Distribution of Body Mass Across Penguin Species",
        x = "Species", y = "Body Mass in Grams")
 ```
-    
+
 2.  Create a scatterplot showing the relationship between flipper length and body mass.
 
 ```{r}
@@ -209,22 +239,26 @@ ggplot(penguins,aes(x = flipper_length_mm, y = body_mass_g))+
   labs(x = "Flipper Length", y = "Body Mass")
 ```
 
-    1.  Create a new scatterplot for this relationship, but differentiate species by any aesthetic of your choosing.
-    
+```         
+1.  Create a new scatterplot for this relationship, but differentiate species by any aesthetic of your choosing.
+```
+
 ```{r}
 ggplot(penguins,aes(x = flipper_length_mm, y = body_mass_g,shape = species, color = species))+
   geom_point()+
   labs(x = "Flipper Length", y = "Body Mass")
-```    
-    
-    2.  Create a new scatterplot for this relationship, but only include **three** species and then facet to examine the relationship across three species separately.
+```
+
+```         
+2.  Create a new scatterplot for this relationship, but only include **three** species and then facet to examine the relationship across three species separately.
+```
 
 ```{r}
 ggplot(penguins,aes(x = flipper_length_mm, y = body_mass_g,shape = species, color = species))+
   geom_point()+
   labs(x = "Flipper Length", y = "Body Mass")+
   facet_wrap(~species)
-```   
+```
 
 ## Put it together
 
