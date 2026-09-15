@@ -69,8 +69,28 @@ fishing_long |>
 ## What distinct regions are you left with?
 ## How many rows are you start with? How many did your pivot have?
 
+### One row represents the weight(rounded pounds) of fish caught in a given year in a given region
+
 huron <- read_excel("data/raw/commercial.xlsx", sheet = "Huron")
 glimpse(huron)
 
+huron_long <- fishing |> 
+  pivot_longer(
+    names_to = "region",
+    values_to = "values",
+    cols = !c(Year, Lake, Species, Comments)
+  )
+glimpse(huron_long)
 
+huron |> 
+  summarise(total = sum(`Grand Total`, na.rm = TRUE))
+# total catch: 1631262
 
+huron_long |> 
+  distinct(region)
+# distinct regions: Michigan, New York, Ohio, Pennsylvania, U.S. Total, Canada, Grand total
+
+nrow(huron)
+# 2582 rows
+nrow(huron_long)
+# 17934 rows
