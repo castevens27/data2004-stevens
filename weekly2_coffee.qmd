@@ -1,0 +1,205 @@
+---
+title: "Weekly 2: Coffee Ratings"
+author: "Carrie Stevens"
+format:
+  html:
+    embed-resources: true
+editor: visual
+---
+
+## Overview
+
+You want to know which producers grow the best-rated coffee.
+
+That sounds like a `group_by()` and a `summarise()`. The problem is that `producer` was typed by different people in different ways, so the same producer can appear under several labels, and some labels are not producers at all.
+
+Your job is to work out how much of that you can fix, how much you shouldn't, and what that does to the answer.
+
+A few things:
+
+1.  Add `#| echo: false` to your code blocks.
+2.  Use a new block when you move to a new task.
+3.  Code goes in the blocks. **Answers go outside them**, as prose. A comment inside a code chunk is not an answer.
+4.  Keep the original `producer` column. Every cleaned version goes in a **new** column.
+
+Due Monday at 8pm.
+
+## Your data
+
+Import `coffee_ratings.csv` and inspect it.
+
+```{r}
+#| warning: false
+#| echo: false
+
+library(tidyverse)
+
+ratings <- read_csv("data/raw/coffee_ratings.csv")
+glimpse(ratings)
+
+```
+
+## Before you start
+
+> What does one row represent? One row represents the ratings for a coffee and how it was made
+
+> Is there a column that uniquely identifies a row? How would you check? No. You can check the distinct number of values in a column and compare it to the number of rows.
+
+> Is `producer` a key? What does it mean that the same producer can appear on many rows? Producers make more than one type of coffee.
+
+## How many producers?
+
+Count the distinct values of `producer`.
+
+```{r}
+#| warning: false
+#| echo: false
+
+n_distinct(ratings$producer)
+
+ratings |> 
+  count(producer, sort = TRUE) |> 
+  print(n = 25)
+
+ratings |> 
+  filter(producer == "missing")
+```
+
+> How many distinct values are there? 692
+
+> How many rows have no producer recorded? Does your distinct count include "missing" as one of its values? How would you check? 231 rows have no producer recorded. There are no values called "missing"
+
+> Why shouldn't you read that number as the number of distinct producers? There are some producers that are repeated but written slightly differently so it is counted as a separate value. A missing producer should also not be counted as a distinct producers.
+
+## Normalize the representation
+
+Create a new column, `producer_clean`, that makes the producer labels consistent in case and whitespace. Keep `producer`.
+
+```{r}
+#| warning: false
+#| echo: false
+
+ratings_clean <- ratings |> 
+  mutate(
+    producer_clean = producer |> 
+      str_to_upper() |> 
+      str_squish()
+    )
+  
+n_distinct(ratings_clean$producer_clean)
+
+ratings_clean |> 
+  count(producer_clean, sort = TRUE) |> 
+  print(n = 25)
+```
+
+> How many distinct values does `producer_clean` have? 666
+
+> Is that the number of producers now? What does the reduction establish, and what does it *not* establish? No. It still includes repeated producers with inconsistent punctuation or additional letters
+
+## Which labels actually merged?
+
+A single number doesn't tell you what happened. Build a table showing every `producer_clean` value that more than one raw `producer` value was combined into, along with the raw values that went into it.
+
+```{r}
+#| warning: false
+
+```
+
+> How many cleaned labels absorbed more than one raw label?
+
+> Look through them. Is every merge one you would stand behind?
+
+> Is this table more useful than knowing the number of labels went down? Why?
+
+## Does it change anything?
+
+Compare the La Plata coffees before and after normalizing. For each version, report the number of coffees and the mean and median `total_cup_points`.
+
+```{r}
+#| warning: false
+#| echo: false
+
+ratings |> 
+  filter(producer == "La Plata") |> 
+  summarise(
+    n = n(),
+    avg_rating = mean(total_cup_points, na.rm = TRUE),
+    median_rating = median(total_cup_points, na.rm = TRUE))
+
+ratings_clean |> 
+  filter(producer_clean == "LA PLATA") |> 
+  summarise(
+    n_clean = n(),
+    avg_rating_clean = mean(total_cup_points, na.rm = TRUE),
+    median_rating_clean = median(total_cup_points, na.rm = TRUE))
+
+```
+
+> What changed more: the number of coffees or the average score? The number of coffees changed more than the average score
+
+> Suppose you had reported how many coffees La Plata produced using the raw column. How far off would you have been? I would have been missing 9 coffees
+
+## What case and whitespace didn't catch
+
+Some labels still differ only in punctuation, i.e., a period, a comma, a slash.
+
+Sort the distinct values of `producer_clean` and read through them. Near-duplicates end up next to each other.
+
+```{r}
+#| warning: false
+
+```
+
+> Find at least **three** pairs of labels that differ only in punctuation.
+
+Now use exact replacement to make each pair consistent. Change only the values you identified and nothing else.
+
+```{r}
+#| warning: false
+
+```
+
+> For each change, say why you're confident it's the same producer.
+
+> How long did it take to find those by reading? How many labels did you have to look at?
+
+## The top producers
+
+Using `producer_clean`, find the ten producers with the most coffees in the data.
+
+```{r}
+#| warning: false
+
+```
+
+Look at that list carefully.
+
+> Is every entry in it a producer? If not, which ones aren't, and what do they mean?
+
+> Is any single producer split across more than one row of the list?
+
+Now look at these four raw labels:
+
+- Ipanema Agricola
+- Ipanema Agricola S.A
+- Ipanema Agrícola SA
+- Ipanema Coffees
+
+> Should these be combined into one producer? **Don't recode them.** Explain whether combining them would be normalization or classification, and what evidence you'd need before doing it.
+
+> If you did combine them, what would happen to your top-ten list?
+
+## What this means for your question
+
+> A classmate says: "I reduced the producer column from 692 labels to 666, so the cleaned column is better." Is that justified? Explain.
+
+> You set out to find which producers grow the best-rated coffee. Given everything above, what would you need to tell someone before they trusted your answer?
+
+## Disclosure appendix
+
+> What did you try first? Include the code you wrote and the actual error message, or a clear description of the problem if there was no error.
+
+> If you used an AI system: the exact prompt, exactly what it returned, what it got wrong or left unclear, and what you changed.
+
+> If you didn't use one, say so.
