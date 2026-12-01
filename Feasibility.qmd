@@ -1,0 +1,26 @@
+---
+title: "Feasibility Report"
+author: "Carrie Stevens, Chris Murphy, Will Hargis"
+format:
+  html:
+    embed-resources: true
+editor: visual
+---
+
+# Where we found our data
+
+We found our dataset on kaggle. We will be using this to begin our project. If we need to find more data to answer our questions, we will go kaggle hunting or perhaps obtain the data from steam itself. Either way we will have to manipulate our data to build a new dataset in order to solve our questions.
+
+# Our data
+
+More information about our dataset can be found at https://www.kaggle.com/datasets/fronkongames/steam-games-dataset
+
+This data set was created by scraping the API provided by Steam. The information gathered is only on games that have been published. So, one row represents one published game. There are 39 columns. The unique identifier is called AppID. There is also a Name column that contains the game's name. The other columns are Release date, Estimated owners, Peak CCU (the highest amount of concurrent users), Required age, Price(in US dollars), DiscountDLC count, About the game, Supported languages, Full audio languages, Reviews, Header image (URL of the image in store), Website, Support url, Support email, Windows (true or false), Mac (true or false), Linux (true or false), Metacritic score, Metacritic url, User score, Positive, Negative, Score rank, Achievements, Recommendations, Notes, Average playtime forever, Average playtime two weeks, Median playtime forever, Median playtime two weeks, Developers, Publishers, Categories, Genres, Tags.
+
+We will be able to use this data to assess what makes a steam game successful. Information on average and median playtime will give us a sense of how much time users spend playing a game. More successful games will have higher playing times. Information like estimated users and the highest amount of concurrent users will be able to tell us how many people are actually playing the game which can also measure success. Finally, we can look at certain descriptors to see if there are certain things, like developer or category, that make a game more likely to be successful.
+
+# Potential Issues
+
+The data set is extremely large which will cause issues when we are trying to work with it. Columns like screenshots and movies are probably really large and we won't need them for what we are doing.
+
+It also appears that a lot of columns are mislabeled. Columns that should contain numbers contain urls or characters. This is a clear indicator that our data set is not labeled correctly. We are going to have to figure out what each column actually contains. This will require us to look at the code used to scrape the API to see what it is actually doing and why the data is not labeled correctly. We might also need to replicate the code they used to create a cleaner data set.
