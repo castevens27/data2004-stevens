@@ -32,6 +32,8 @@ Import `ufo_sightings.csv` and inspect it.
 ```{r}
 #| warning: false
 #| echo: false
+#| message: false
+
 library(tidyverse)
 
 ```
@@ -39,6 +41,7 @@ library(tidyverse)
 ```{r}
 #| warning: false
 #| echo: false
+#| message: false
 
 sightings <- read_csv("data/raw/ufo_sightings.csv")
 
@@ -115,9 +118,9 @@ sightings |>
   )
 ```
 
-- how many `date_time` values were missing before parsing
-- how many `observed_at` values are missing after
-- how many **non-missing** values became missing during parsing
+- how many `date_time` values were missing before parsing: 0
+- how many `observed_at` values are missing after: 0
+- how many **non-missing** values became missing during parsing: 0
 
 > Why is that third number a different question from the second? It is asking how many additional values are missing, not the total number of missing values
 
@@ -125,7 +128,7 @@ If any records failed to parse, look at them alongside their other columns, not 
 
 > Do they look malformed? Do they have anything in common? Would you fix them or leave them out? Why?
 
-> Zero parsing failures would tell you the parse *ran*. Name one way a parse could be wrong without producing any missing values. If there were a number greater than 12 recorded as a month
+> Zero parsing failures would tell you the parse *ran*. Name one way a parse could be wrong without producing any missing values. If there were a number greater than 12 recorded as a month or if any part of the date was input wrong
 
 Find the earliest and latest sightings. The earliest is 11/11/1906. The latest is 05/08/2014
 
@@ -156,7 +159,7 @@ sightings |>
 
 ```
 
-> When do people see UFOs? Is that what you'd expect? Why might it look like this? Yes. I would expect more sightings to be at night
+> When do people see UFOs? Is that what you'd expect? Why might it look like this? Yes. I would expect more sightings to be at night. Unexpected lights are easier to notice at night which could account for this
 
 Now look at day of the week and month.
 
@@ -180,17 +183,21 @@ sightings |>
 Ignore the year and count sightings by calendar day, so month and day together.
 
 ```{r}
+#| echo: false
+
 sightings |> 
-  mutate(yday = yday(observed_at)) |> 
-  group_by(yday) |> 
-  summarise(n())
+  mutate(mday = mday(observed_at),
+         month = month(observed_at, label = TRUE)) |> 
+  group_by(month,mday) |> 
+  summarise(n = n()) |> 
+  arrange(desc(n))
 ```
 
-> Which single day of the year has the most sightings? By how much?
+> Which single day of the year has the most sightings? By how much? July 4th has the most by 101
 
-> What happens on that day?
+> What happens on that day? Fourth of July, lots of fireworks
 
-> So is this a dataset about UFOs? What is it actually measuring? Details about a recorded sighting
+> So is this a dataset about UFOs? What is it actually measuring? Details about a recorded sighting of something strange.
 
 # Part 2: How long does a sighting last?
 
@@ -198,17 +205,50 @@ sightings |>
 
 Count the distinct values of `described_encounter_length` and look at the most common ones.
 
+```{r}
+#| echo: false
+
+sightings |> 
+  count(described_encounter_length, sort = TRUE) |> 
+  print(n = 15)
+
+```
+
 Create a new column, `duration_clean`, that standardizes case and whitespace. Keep the original.
 
+```{r}
+#| echo: false
+
+sightings_clean <- sightings |> 
+  mutate(
+    duration_clean = described_encounter_length |> 
+      str_to_upper() |> 
+      str_squish()
+  )
+
+sightings_clean |> 
+  select(duration_clean) |> 
+  arrange(duration_clean)
+```
+
 > Find three different ways an exact duration is written in `duration_clean`.
+(5) MINUTES, 00:05, 05 MINUTES
 
 > Find three descriptions that can't be turned into a single number, and say why.
+# MINTUES, (MINUTES), 0&#445 MIN. None of these are numbers that can be used
 
 ## Recover exact minutes
 
 Write a regular expression that identifies descriptions reporting an exact number of minutes.
 
 "Exact" means a number, a minutes word, and **nothing else**. "about 5 minutes" and "5 minutes or so" aren't exact. Your pattern should exclude them, and it should handle the spelling variants you found above.
+
+```{r}
+#| echo: false
+
+
+
+```
 
 Then filter to the matches, extract the number into a column called `minutes`, convert it to a column called `text_seconds`, and save the result as `minute_data`.
 

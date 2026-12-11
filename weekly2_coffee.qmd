@@ -31,6 +31,7 @@ Import `coffee_ratings.csv` and inspect it.
 ```{r}
 #| warning: false
 #| echo: false
+#| message: false
 
 library(tidyverse)
 
@@ -148,21 +149,43 @@ Sort the distinct values of `producer_clean` and read through them. Near-duplica
 
 ```{r}
 #| warning: false
+#| echo: false
+
+ratings_clean |> 
+  count(producer_clean) |> 
+  arrange()
 
 ```
 
 > Find at least **three** pairs of labels that differ only in punctuation.
+>
+> AGRICOLA EL PILAR, S.A. and AGRICOLA EL PILAR, SA.
+>
+> AGRICOLA NUEVA GRANADA, S.A and AGRICOLA NUEVA GRANADA, S.A.
+>
+> IPANEMA AGRICOLA S.A and IPANEMA AGRICOLA SA
 
 Now use exact replacement to make each pair consistent. Change only the values you identified and nothing else.
 
 ```{r}
 #| warning: false
+#| echo: false
+
+ratings_clean <- ratings_clean |> 
+  mutate(
+    producer_clean = case_when(
+      producer_clean == "AGRICOLA EL PILAR, SA." ~ "AGRICOLA EL PILAR, S.A.",
+      producer_clean == "AGRICOLA NUEVA GRANADA, S.A" ~ "AGRICOLA NUEVA GRANADA, S.A.",
+      producer_clean == "IPANEMA AGRICOLA S.A" ~ "IPANEMA AGRICOLA SA",
+      TRUE ~ producer_clean
+    )
+  )
 
 ```
 
-> For each change, say why you're confident it's the same producer.
+> For each change, say why you're confident it's the same producer. Yes for all three
 
-> How long did it take to find those by reading? How many labels did you have to look at?
+> How long did it take to find those by reading? How many labels did you have to look at? It took me a couple minutes and I looked at over 200 labels
 
 ## The top producers
 
@@ -170,14 +193,19 @@ Using `producer_clean`, find the ten producers with the most coffees in the data
 
 ```{r}
 #| warning: false
+#| echo: false
+
+ratings_clean |> 
+  count(producer_clean, sort = TRUE) |> 
+  print(n = 10)
 
 ```
 
 Look at that list carefully.
 
-> Is every entry in it a producer? If not, which ones aren't, and what do they mean?
+> Is every entry in it a producer? If not, which ones aren't, and what do they mean? NA is not a producer but it has the most coffees.
 
-> Is any single producer split across more than one row of the list?
+> Is any single producer split across more than one row of the list? Ipanema Agricola
 
 Now look at these four raw labels:
 
@@ -186,15 +214,15 @@ Now look at these four raw labels:
 - Ipanema Agrícola SA
 - Ipanema Coffees
 
-> Should these be combined into one producer? **Don't recode them.** Explain whether combining them would be normalization or classification, and what evidence you'd need before doing it.
+> Should these be combined into one producer? **Don't recode them.** Explain whether combining them would be normalization or classification, and what evidence you'd need before doing it. They could be combined, but the SA might represent a different location. They are not necessarily the same producer
 
-> If you did combine them, what would happen to your top-ten list?
+> If you did combine them, what would happen to your top-ten list? They would be the number one producer (behind NA) and it would make room for other producers on the top-ten list
 
 ## What this means for your question
 
-> A classmate says: "I reduced the producer column from 692 labels to 666, so the cleaned column is better." Is that justified? Explain.
+> A classmate says: "I reduced the producer column from 692 labels to 666, so the cleaned column is better." Is that justified? Explain. If they have simply combined true duplicates then yes. However, combining things that shouldn't be combined could have made the situation worse.
 
-> You set out to find which producers grow the best-rated coffee. Given everything above, what would you need to tell someone before they trusted your answer?
+> You set out to find which producers grow the best-rated coffee. Given everything above, what would you need to tell someone before they trusted your answer? That you have properly matched the producers and that producers are represented correctly.
 
 ## Disclosure appendix
 
@@ -202,4 +230,4 @@ Now look at these four raw labels:
 
 > If you used an AI system: the exact prompt, exactly what it returned, what it got wrong or left unclear, and what you changed.
 
-> If you didn't use one, say so.
+> If you didn't use one, say so. Did not use AI

@@ -21,41 +21,6 @@ ul.task-list li input[type="checkbox"] {
 width: 0.8em;
 margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
 }
-
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-{ counter-reset: source-line 0; }
-pre.numberSource code > span
-{ position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-{ content: counter(source-line);
-position: relative; left: -1em; text-align: right; vertical-align: baseline;
-border: none; display: inline-block;
--webkit-touch-callout: none; -webkit-user-select: none;
--khtml-user-select: none; -moz-user-select: none;
--ms-user-select: none; user-select: none;
-padding: 0 4px; width: 4em;
-}
-pre.numberSource { margin-left: 3em; padding-left: 4px; }
-div.sourceCode
-{ }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -2369,9 +2334,9 @@ $ observed_at                &lt;dttm&gt; 1949-10-10 20:30:00, 1949-10-10 21:00:
 </div>
 </div>
 <ul>
-<li>how many <code>date_time</code> values were missing before parsing</li>
-<li>how many <code>observed_at</code> values are missing after</li>
-<li>how many <strong>non-missing</strong> values became missing during parsing</li>
+<li>how many <code>date_time</code> values were missing before parsing: 0</li>
+<li>how many <code>observed_at</code> values are missing after: 0</li>
+<li>how many <strong>non-missing</strong> values became missing during parsing: 0</li>
 </ul>
 <blockquote class="blockquote">
 <p>Why is that third number a different question from the second? It is asking how many additional values are missing, not the total number of missing values</p>
@@ -2381,7 +2346,7 @@ $ observed_at                &lt;dttm&gt; 1949-10-10 20:30:00, 1949-10-10 21:00:
 <p>Do they look malformed? Do they have anything in common? Would you fix them or leave them out? Why?</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>Zero parsing failures would tell you the parse <em>ran</em>. Name one way a parse could be wrong without producing any missing values. If there were a number greater than 12 recorded as a month</p>
+<p>Zero parsing failures would tell you the parse <em>ran</em>. Name one way a parse could be wrong without producing any missing values. If there were a number greater than 12 recorded as a month or if any part of the date was input wrong</p>
 </blockquote>
 <p>Find the earliest and latest sightings. The earliest is 11/11/1906. The latest is 05/08/2014</p>
 <div class="cell">
@@ -2429,7 +2394,7 @@ $ observed_at                &lt;dttm&gt; 1949-10-10 20:30:00, 1949-10-10 21:00:
 </div>
 </div>
 <blockquote class="blockquote">
-<p>When do people see UFOs? Is that what you’d expect? Why might it look like this? Yes. I would expect more sightings to be at night</p>
+<p>When do people see UFOs? Is that what you’d expect? Why might it look like this? Yes. I would expect more sightings to be at night. Unexpected lights are easier to notice at night which could account for this</p>
 </blockquote>
 <p>Now look at day of the week and month.</p>
 <div class="cell">
@@ -2453,35 +2418,40 @@ $ observed_at                &lt;dttm&gt; 1949-10-10 20:30:00, 1949-10-10 21:00:
 </blockquote>
 <p>Ignore the year and count sightings by calendar day, so month and day together.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sightings <span class="sc">|&gt;</span> </span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">yday =</span> <span class="fu">yday</span>(observed_at)) <span class="sc">|&gt;</span> </span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(yday) <span class="sc">|&gt;</span> </span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`summarise()` has regrouped the output.
+ℹ Summaries were computed grouped by month and mday.
+ℹ Output is grouped by month.
+ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+ℹ Use `summarise(.by = c(month, mday))` for per-operation grouping
+  (`?dplyr::dplyr_by`) instead.</code></pre>
+</div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 366 × 2
-    yday `n()`
-   &lt;dbl&gt; &lt;int&gt;
- 1     1   670
- 2     2   181
- 3     3   186
- 4     4   181
- 5     5   170
- 6     6   170
- 7     7   180
- 8     8   182
- 9     9   151
-10    10   215
+<pre><code># A tibble: 366 × 3
+# Groups:   month [12]
+   month  mday     n
+   &lt;ord&gt; &lt;int&gt; &lt;int&gt;
+ 1 Jul       4  1206
+ 2 Jun       1  1105
+ 3 Jun      15   876
+ 4 Jul      15   824
+ 5 Aug      15   744
+ 6 Jan       1   670
+ 7 Jun      30   659
+ 8 Oct      15   566
+ 9 Jul       1   561
+10 Sep      15   515
 # ℹ 356 more rows</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
-<p>Which single day of the year has the most sightings? By how much?</p>
+<p>Which single day of the year has the most sightings? By how much? July 4th has the most by 101</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>What happens on that day?</p>
+<p>What happens on that day? Fourth of July, lots of fireworks</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>So is this a dataset about UFOs? What is it actually measuring? Details about a recorded sighting</p>
+<p>So is this a dataset about UFOs? What is it actually measuring? Details about a recorded sighting of something strange.</p>
 </blockquote>
 </section>
 </section>
@@ -2490,12 +2460,53 @@ $ observed_at                &lt;dttm&gt; 1949-10-10 20:30:00, 1949-10-10 21:00:
 <section id="look-at-how-durations-were-written" class="level2">
 <h2 class="anchored" data-anchor-id="look-at-how-durations-were-written">Look at how durations were written</h2>
 <p>Count the distinct values of <code>described_encounter_length</code> and look at the most common ones.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8,349 × 2
+   described_encounter_length     n
+   &lt;chr&gt;                      &lt;int&gt;
+ 1 5 minutes                   4716
+ 2 2 minutes                   3500
+ 3 10 minutes                  3322
+ 4 1 minute                    3061
+ 5 3 minutes                   2517
+ 6 30 seconds                  2323
+ 7 15 minutes                  2067
+ 8 10 seconds                  1992
+ 9 5 seconds                   1813
+10 20 minutes                  1454
+11 30 minutes                  1330
+12 1 hour                      1329
+13 15 seconds                  1175
+14 20 seconds                  1133
+15 3 seconds                    933
+# ℹ 8,334 more rows</code></pre>
+</div>
+</div>
 <p>Create a new column, <code>duration_clean</code>, that standardizes case and whitespace. Keep the original.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 80,332 × 1
+   duration_clean      
+   &lt;chr&gt;               
+ 1 # 1/2-4 MINUTES     
+ 2 # MINTUES           
+ 3 &amp;#177; 1 HOUR       
+ 4 &amp;#177; 2 MINUTES    
+ 5 &amp;QUOT;0 - 30 SECONDS
+ 6 (5) MINUTES         
+ 7 (MINUTES)           
+ 8 + OR - FIVE MIN     
+ 9 +- 1 MIN            
+10 +- 15 MIN ??        
+# ℹ 80,322 more rows</code></pre>
+</div>
+</div>
 <blockquote class="blockquote">
-<p>Find three different ways an exact duration is written in <code>duration_clean</code>.</p>
+<p>Find three different ways an exact duration is written in <code>duration_clean</code>. (5) MINUTES, 00:05, 05 MINUTES</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>Find three descriptions that can’t be turned into a single number, and say why.</p>
+<p>Find three descriptions that can’t be turned into a single number, and say why. # MINTUES, (MINUTES), 0&amp;#445 MIN. None of these are numbers that can be used</p>
 </blockquote>
 </section>
 <section id="recover-exact-minutes" class="level2">

@@ -2396,37 +2396,90 @@ $ altitude_mean_meters  &lt;dbl&gt; 2075.0, 2075.0, 1700.0, 2000.0, 2075.0, NA, 
 <section id="does-it-change-anything" class="level2">
 <h2 class="anchored" data-anchor-id="does-it-change-anything">Does it change anything?</h2>
 <p>Compare the La Plata coffees before and after normalizing. For each version, report the number of coffees and the mean and median <code>total_cup_points</code>.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 3
+      n avg_rating median_rating
+  &lt;int&gt;      &lt;dbl&gt;         &lt;dbl&gt;
+1    30       83.6          83.8</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 3
+  n_clean avg_rating_clean median_rating_clean
+    &lt;int&gt;            &lt;dbl&gt;               &lt;dbl&gt;
+1      39             83.5                83.6</code></pre>
+</div>
+</div>
 <blockquote class="blockquote">
-<p>What changed more: the number of coffees or the average score?</p>
+<p>What changed more: the number of coffees or the average score? The number of coffees changed more than the average score</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>Suppose you had reported how many coffees La Plata produced using the raw column. How far off would you have been?</p>
+<p>Suppose you had reported how many coffees La Plata produced using the raw column. How far off would you have been? I would have been missing 9 coffees</p>
 </blockquote>
 </section>
 <section id="what-case-and-whitespace-didnt-catch" class="level2">
 <h2 class="anchored" data-anchor-id="what-case-and-whitespace-didnt-catch">What case and whitespace didn’t catch</h2>
 <p>Some labels still differ only in punctuation, i.e., a period, a comma, a slash.</p>
 <p>Sort the distinct values of <code>producer_clean</code> and read through them. Near-duplicates end up next to each other.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 666 × 2
+   producer_clean                    n
+   &lt;chr&gt;                         &lt;int&gt;
+ 1 -                                 3
+ 2 1                                 1
+ 3 ACACIA HILLS LTD                  1
+ 4 ADONIS JOSE ORTEZ BELTRAN         2
+ 5 ADRIANA TORRES RICO QUEVEDO       1
+ 6 AGRICOLA EL PILAR, S.A.           3
+ 7 AGRICOLA EL PILAR, SA.            1
+ 8 AGRICOLA MONTE VERDE              1
+ 9 AGRICOLA MONTE VERDE, S.A.        4
+10 AGRICOLA NUEVA GRANADA, S. A.     1
+# ℹ 656 more rows</code></pre>
+</div>
+</div>
 <blockquote class="blockquote">
 <p>Find at least <strong>three</strong> pairs of labels that differ only in punctuation.</p>
+<p>AGRICOLA EL PILAR, S.A. and AGRICOLA EL PILAR, SA.</p>
+<p>AGRICOLA NUEVA GRANADA, S.A and AGRICOLA NUEVA GRANADA, S.A.</p>
+<p>IPANEMA AGRICOLA S.A and IPANEMA AGRICOLA SA</p>
 </blockquote>
 <p>Now use exact replacement to make each pair consistent. Change only the values you identified and nothing else.</p>
 <blockquote class="blockquote">
-<p>For each change, say why you’re confident it’s the same producer.</p>
+<p>For each change, say why you’re confident it’s the same producer. Yes for all three</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>How long did it take to find those by reading? How many labels did you have to look at?</p>
+<p>How long did it take to find those by reading? How many labels did you have to look at? It took me a couple minutes and I looked at over 200 labels</p>
 </blockquote>
 </section>
 <section id="the-top-producers" class="level2">
 <h2 class="anchored" data-anchor-id="the-top-producers">The top producers</h2>
 <p>Using <code>producer_clean</code>, find the ten producers with the most coffees in the data.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 664 × 2
+   producer_clean                   n
+   &lt;chr&gt;                        &lt;int&gt;
+ 1 &lt;NA&gt;                           231
+ 2 LA PLATA                        39
+ 3 IPANEMA AGRÍCOLA SA             22
+ 4 VARIOS                          20
+ 5 DOI TUNG DEVELOPMENT PROJECT    17
+ 6 IPANEMA AGRICOLA                12
+ 7 IPANEMA AGRICOLA SA             11
+ 8 ROBERTO MONTERROSO              10
+ 9 AMILCAR LAPOLA                   9
+10 JOSE OMAR ACOSTA                 9
+# ℹ 654 more rows</code></pre>
+</div>
+</div>
 <p>Look at that list carefully.</p>
 <blockquote class="blockquote">
-<p>Is every entry in it a producer? If not, which ones aren’t, and what do they mean?</p>
+<p>Is every entry in it a producer? If not, which ones aren’t, and what do they mean? NA is not a producer but it has the most coffees.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>Is any single producer split across more than one row of the list?</p>
+<p>Is any single producer split across more than one row of the list? Ipanema Agricola</p>
 </blockquote>
 <p>Now look at these four raw labels:</p>
 <ul>
@@ -2436,19 +2489,19 @@ $ altitude_mean_meters  &lt;dbl&gt; 2075.0, 2075.0, 1700.0, 2000.0, 2075.0, NA, 
 <li>Ipanema Coffees</li>
 </ul>
 <blockquote class="blockquote">
-<p>Should these be combined into one producer? <strong>Don’t recode them.</strong> Explain whether combining them would be normalization or classification, and what evidence you’d need before doing it.</p>
+<p>Should these be combined into one producer? <strong>Don’t recode them.</strong> Explain whether combining them would be normalization or classification, and what evidence you’d need before doing it. They could be combined, but the SA might represent a different location. They are not necessarily the same producer</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>If you did combine them, what would happen to your top-ten list?</p>
+<p>If you did combine them, what would happen to your top-ten list? They would be the number one producer (behind NA) and it would make room for other producers on the top-ten list</p>
 </blockquote>
 </section>
 <section id="what-this-means-for-your-question" class="level2">
 <h2 class="anchored" data-anchor-id="what-this-means-for-your-question">What this means for your question</h2>
 <blockquote class="blockquote">
-<p>A classmate says: “I reduced the producer column from 692 labels to 666, so the cleaned column is better.” Is that justified? Explain.</p>
+<p>A classmate says: “I reduced the producer column from 692 labels to 666, so the cleaned column is better.” Is that justified? Explain. If they have simply combined true duplicates then yes. However, combining things that shouldn’t be combined could have made the situation worse.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>You set out to find which producers grow the best-rated coffee. Given everything above, what would you need to tell someone before they trusted your answer?</p>
+<p>You set out to find which producers grow the best-rated coffee. Given everything above, what would you need to tell someone before they trusted your answer? That you have properly matched the producers and that producers are represented correctly.</p>
 </blockquote>
 </section>
 <section id="disclosure-appendix" class="level2">
@@ -2460,7 +2513,7 @@ $ altitude_mean_meters  &lt;dbl&gt; 2075.0, 2075.0, 1700.0, 2000.0, 2075.0, NA, 
 <p>If you used an AI system: the exact prompt, exactly what it returned, what it got wrong or left unclear, and what you changed.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p>If you didn’t use one, say so.</p>
+<p>If you didn’t use one, say so. Did not use AI</p>
 </blockquote>
 </section>
 
